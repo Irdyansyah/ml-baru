@@ -9,11 +9,14 @@ from sklearn.model_selection import cross_val_score, train_test_split
 from sklearn.naive_bayes import CategoricalNB
 from sklearn.tree import DecisionTreeClassifier
 
-from data.generator import STYLES, generate
+from data.generator import STYLES, generate, to_dataframe
 
 
 # Folder untuk menyimpan model dan hasil evaluasi
 ARTIFACTS_DIR = Path(__file__).parent.parent / "artifacts"
+
+# Folder untuk menyimpan dataset hasil generate
+DATA_DIR = Path(__file__).parent.parent / "data"
 
 
 def train_and_evaluate() -> dict:
@@ -21,6 +24,16 @@ def train_and_evaluate() -> dict:
 
     # Generate dataset sintetis
     X, y = generate(n_per_class=800)
+
+    # Simpan dataset ke CSV agar bisa diperiksa dan dilampirkan
+    dataset_path = DATA_DIR / "dataset.csv"
+
+    to_dataframe(X, y).to_csv(
+        dataset_path,
+        index=False,
+    )
+
+    print(f"Dataset saved -> {dataset_path}")
 
     # Membagi data menjadi training dan testing
     X_train, X_test, y_train, y_test = train_test_split(
